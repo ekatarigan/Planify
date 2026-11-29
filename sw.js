@@ -1,9 +1,9 @@
-const CACHE_VERSION = "planify-v5";
+const CACHE_VERSION = "planify-v6";
 const CORE_ASSETS = [
   "./",
   "index.html",
   "style.css",
-  "app.js",
+  "planify.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png"
