@@ -1,0 +1,27 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# AI skills, rules, and agent configs
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.windsurf/
+skills-lock.json
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+DESIGN.md
+anti-slop/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+

@@ -86,12 +86,12 @@ function runPlanifyTests() {
   assert(html.includes('id="pomoSessionsCompleted"'), 'Statistik sesi selesai hari ini tersedia');
   assert(html.includes('id="pomoTotalTime"'), 'Statistik total waktu fokus hari ini tersedia');
 
-  // 7. Uji Dark Mode
-  console.log('\n7. Menguji Dukungan Dark Mode:');
-  assert(html.includes('id="themeToggleBtn"'), 'Tombol toggle Dark/Light mode tersedia di header');
+  // 7. Uji Tema Light Mode (Sky Bento)
+  console.log('\n7. Menguji Tema Light Mode:');
+  assert(html.includes('data-theme="light"'), 'Dokumen menggunakan tema light mode');
   const css = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
-  assert(css.includes('[data-theme="dark"]'), 'Token CSS Dark Mode [data-theme="dark"] terdefinisi');
-  assert(css.includes('--bg-body: #0b0f19') || css.includes('--bg-body'), 'CSS Dark Mode memiliki background palette yang nyaman');
+  assert(css.includes('--primary: #0ea5e9'), 'Token warna Sky primary terdefinisi');
+  assert(css.includes('--surface: #e0f2fe'), 'Token warna Sky surface terdefinisi');
 
   // 8. Uji Logika JavaScript di app.js
   console.log('\n8. Menguji Logika di app.js:');

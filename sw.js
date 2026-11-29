@@ -1,12 +1,12 @@
-/**
- * Planify Service Worker
- * Cache aplikasi agar bisa dibuka offline. Naikkan CACHE_VERSION setiap kali
- * kamu mengubah index.html / style.css / app.js agar pengguna mendapat versi baru.
- */
-const CACHE_VERSION = "planify-v1";
+const CACHE_VERSION = "planify-v5";
 const CORE_ASSETS = [
-  "./", "index.html", "style.css", "app.js",
-  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"
+  "./",
+  "index.html",
+  "style.css",
+  "app.js",
+  "manifest.webmanifest",
+  "icons/icon-192.png",
+  "icons/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -23,11 +23,14 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Stale-while-revalidate: tampil cepat dari cache, lalu perbarui cache di belakang layar.
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+
+  // Never cache backend API responses so task and exam mutations stay fresh.
+  if (url.origin === self.location.origin && url.pathname.startsWith("/api/")) return;
+
   const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (url.origin !== self.location.origin && !isFont) return;
 
@@ -47,7 +50,6 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Klik notifikasi pengingat -> buka / fokus ke aplikasi
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(
