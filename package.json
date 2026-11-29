@@ -2,7 +2,6 @@
   "name": "planify",
   "version": "1.0.0",
   "description": "<p align=\"center\">   Aplikasi perencana belajar untuk membantu mahasiswa mengatur tugas, jadwal, dan produktivitas akademik. </p>",
-  "main": "lib/server.js",
   "scripts": {
     "start": "node lib/server.js",
     "test": "node test_planify.js"
