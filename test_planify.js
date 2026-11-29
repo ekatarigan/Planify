@@ -31,7 +31,7 @@ function runPlanifyTests() {
 
   // 1. Uji Keberadaan File Inti
   console.log('1. Memeriksa Integritas File:');
-  const requiredFiles = ['index.html', 'app.js', 'style.css'];
+  const requiredFiles = ['index.html', 'planify.js', 'style.css'];
   for (const f of requiredFiles) {
     const full = path.join(__dirname, f);
     assert(fs.existsSync(full), `File ${f} tersedia di direktori utama`);
@@ -93,9 +93,9 @@ function runPlanifyTests() {
   assert(css.includes('--primary: #0ea5e9'), 'Token warna Sky primary terdefinisi');
   assert(css.includes('--surface: #e0f2fe'), 'Token warna Sky surface terdefinisi');
 
-  // 8. Uji Logika JavaScript di app.js
-  console.log('\n8. Menguji Logika di app.js:');
-  const js = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
+  // 8. Uji Logika JavaScript di planify.js
+  console.log('\n8. Menguji Logika di planify.js:');
+  const js = fs.readFileSync(path.join(__dirname, 'planify.js'), 'utf8');
   assert(js.includes('isTaskOverdue'), 'Fungsi isTaskOverdue terdefinisi');
   assert(js.includes('status === "Completed"') && js.includes('return false'), 'Status Completed dipastikan TIDAK dihitung Overdue');
   assert(js.includes('playChimeSound'), 'Fungsi sintesis suara alarm Web Audio API tersedia');
