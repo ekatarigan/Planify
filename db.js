@@ -8,16 +8,30 @@ if (typeof process.loadEnvFile === 'function') {
   }
 }
 
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL is required in environment or .env');
+let poolInstance = null;
+let schemaPromise = null;
+
+function getPool() {
+  if (poolInstance) return poolInstance;
+  if (!process.env.DATABASE_URL) {
+    const err = new Error('DATABASE_URL belum dikonfigurasi di environment variables.');
+    err.statusCode = 500;
+    throw err;
+  }
+  poolInstance = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000
+  });
+  return poolInstance;
 }
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  max: 10,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 10000
-});
+const pool = {
+  query: (...args) => getPool().query(...args),
+  connect: (...args) => getPool().connect(...args),
+  end: () => (poolInstance ? poolInstance.end() : Promise.resolve())
+};
 
 // Prefix all tables with planify_ to stay isolated from existing tables in the shared database.
 async function initSchema() {
@@ -91,5 +105,14 @@ async function initSchema() {
   `);
 }
 
-module.exports = { pool, initSchema };
+function ensureSchema() {
+  if (!schemaPromise) {
+    schemaPromise = initSchema().catch((err) => {
+      schemaPromise = null;
+      throw err;
+    });
+  }
+  return schemaPromise;
+}
 
+module.exports = { pool, initSchema, ensureSchema };
