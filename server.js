@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { URL } = require('url');
-const { pool, initSchema } = require('./db');
+const { pool, ensureSchema } = require('./db');
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT_DIR = __dirname;
@@ -149,6 +149,19 @@ async function getAuthenticatedUser(req) {
 }
 
 function readJsonBody(req) {
+  if (req.body && typeof req.body === 'object' && !Array.isArray(req.body)) {
+    return Promise.resolve(req.body);
+  }
+  if (typeof req.body === 'string' && req.body.trim()) {
+    try {
+      const parsed = JSON.parse(req.body);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return Promise.resolve(parsed);
+      }
+    } catch {
+      return Promise.reject(Object.assign(new Error('Format JSON tidak valid.'), { statusCode: 400 }));
+    }
+  }
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
@@ -738,10 +751,11 @@ function serveStatic(req, res, pathname) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+async function requestHandler(req, res) {
   try {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     if (parsedUrl.pathname.startsWith('/api/')) {
+      await ensureSchema();
       await handleApi(req, res, parsedUrl);
       return;
     }
@@ -761,15 +775,20 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, status, { error: message });
     }
   }
-});
+}
 
-initSchema()
-  .then(() => {
-    server.listen(PORT, () => {
-      console.log(`Planify server running at http://localhost:${PORT}`);
+if (require.main === module) {
+  const server = http.createServer(requestHandler);
+  ensureSchema()
+    .then(() => {
+      server.listen(PORT, () => {
+        console.log(`Planify server running at http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('Failed to initialize database schema:', err.message);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error('Failed to initialize database schema:', err.message);
-    process.exit(1);
-  });
+}
+
+module.exports = requestHandler;
